@@ -1,0 +1,200 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4">لوحة تحكم الفني</h2>
+    </div>
+</div>
+
+<!-- بطاقات الإحصائيات -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ my_tasks|length }}</h4>
+                        <p class="card-text">المهام الموكلة لي</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-tasks fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">{{ completed_tasks|length }}</h4>
+                        <p class="card-text">المهام المنجزة</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- المهام الموكلة -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">المهام الموكلة لي</h5>
+                <a href="{{ url_for('tasks.list', technician_id=current_user.id) }}" class="btn btn-sm btn-primary">عرض الكل</a>
+            </div>
+            <div class="card-body">
+                {% if my_tasks %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>عنوان المهمة</th>
+                                <th>النوع</th>
+                                <th>الأولوية</th>
+                                <th>الحالة</th>
+                                <th>التاريخ</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in my_tasks %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('tasks.view_task', task_id=task.id) }}">{{ task.title }}</a>
+                                </td>
+                                <td>{{ task.task_type.value }}</td>
+                                <td>
+                                    <span class="priority-badge priority-{{ task.priority.name|lower }}">
+                                        {{ task.priority.value }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ task.status.name|lower }}">
+                                        {{ task.status.value }}
+                                    </span>
+                                </td>
+                                <td>{{ task.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <a href="{{ url_for('tasks.view_task', task_id=task.id) }}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i> عرض
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    لا توجد مهام موكلة لك حالياً.
+                </div>
+                <div class="text-center">
+                    <a href="{{ url_for('tasks.list') }}" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i> عرض جميع المهام
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- المهام المنجزة -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">أحدث المهام المنجزة</h5>
+                <a href="{{ url_for('tasks.list', status='COMPLETED', technician_id=current_user.id) }}" class="btn btn-sm btn-success">عرض الكل</a>
+            </div>
+            <div class="card-body">
+                {% if completed_tasks %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>عنوان المهمة</th>
+                                <th>النوع</th>
+                                <th>تاريخ الإنجاز</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in completed_tasks %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('tasks.view_task', task_id=task.id) }}">{{ task.title }}</a>
+                                </td>
+                                <td>{{ task.task_type.value }}</td>
+                                <td>{{ task.completed_date.strftime('%Y-%m-%d %H:%M') if task.completed_date else '-' }}</td>
+                                <td>
+                                    <a href="{{ url_for('tasks.view_task', task_id=task.id) }}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i> عرض
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    لم تنجز أي مهام بعد.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- الإشعارات -->
+{% if unread_notifications > 0 %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">الإشعارات غير المقروءة ({{ unread_notifications }})</h5>
+                <a href="{{ url_for('notifications.list') }}" class="btn btn-sm btn-primary">عرض الكل</a>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-bell me-2"></i>
+                    لديك {{ unread_notifications }} إشعارات غير مقروءة.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // تحديث الوقت في الوقت الفعلي
+    function updateCurrentTime() {
+        const now = new Date();
+        const options = { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric', 
+            hour: '2-digit', 
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        };
+        document.getElementById('current-time').textContent = now.toLocaleDateString('ar-SA', options);
+    }
+
+    // تحديث الوقت كل ثانية
+    setInterval(updateCurrentTime, 1000);
+    updateCurrentTime();
+</script>
+{% endblock %}

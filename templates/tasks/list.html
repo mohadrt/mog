@@ -1,0 +1,315 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">قائمة المهام</h2>
+            {% if current_user.is_admin() or current_user.is_supervisor() %}
+            <a href="{{ url_for('tasks.create') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i> إنشاء مهمة جديدة
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- فلترة المهام -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label for="status" class="form-label">الحالة</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">الكل</option>
+                    <option value="RECEIVED" {% if current_status == 'RECEIVED' %}selected{% endif %}>تم استلام المهمة</option>
+                    <option value="IN_PROGRESS" {% if current_status == 'IN_PROGRESS' %}selected{% endif %}>قيد التنفيذ</option>
+                    <option value="COMPLETED" {% if current_status == 'COMPLETED' %}selected{% endif %}>مُنجز</option>
+                    <option value="POSTPONED" {% if current_status == 'POSTPONED' %}selected{% endif %}>مؤجل ليوم الغد</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="priority" class="form-label">الأولوية</label>
+                <select class="form-select" id="priority" name="priority">
+                    <option value="">الكل</option>
+                    <option value="VERY_URGENT" {% if current_priority == 'VERY_URGENT' %}selected{% endif %}>عاجل جدًا</option>
+                    <option value="URGENT" {% if current_priority == 'URGENT' %}selected{% endif %}>ضروري</option>
+                    <option value="NORMAL" {% if current_priority == 'NORMAL' %}selected{% endif %}>عادي</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="task_type" class="form-label">نوع المهمة</label>
+                <select class="form-select" id="task_type" name="task_type">
+                    <option value="">الكل</option>
+                    <option value="INTERNET_OUTAGE" {% if current_task_type == 'INTERNET_OUTAGE' %}selected{% endif %}>انقطاع الإنترنت</option>
+                    <option value="POWER_DOWN" {% if current_task_type == 'POWER_DOWN' %}selected{% endif %}>إنزال باور (Power Down)</option>
+                    <option value="CABLE_CUT" {% if current_task_type == 'CABLE_CUT' %}selected{% endif %}>قطع في الكيبل</option>
+                    <option value="ROUTER_RESET" {% if current_task_type == 'ROUTER_RESET' %}selected{% endif %}>إعادة تهيئة راوتر</option>
+                    <option value="NEW_EXTENSION" {% if current_task_type == 'NEW_EXTENSION' %}selected{% endif %}>أعمال تمديد جديدة</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="technician_id" class="form-label">الفني</label>
+                <select class="form-select" id="technician_id" name="technician_id">
+                    <option value="">الكل</option>
+                    {% for technician in technicians %}
+                    <option value="{{ technician.id }}" {% if current_technician == technician.id %}selected{% endif %}>{{ technician.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search me-2"></i> بحث
+                </button>
+                <a href="{{ url_for('tasks.list') }}" class="btn btn-secondary">
+                    <i class="fas fa-redo me-2"></i> إعادة تعيين
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- قائمة المهام -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">المهام ({{ tasks.total }})</h5>
+        <div>
+            {% if tasks.pages > 1 %}
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if tasks.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('tasks.list', page=tasks.prev_num, status=current_status, priority=current_priority, task_type=current_task_type, technician_id=current_technician) }}">السابق</a>
+                    </li>
+                    {% endif %}
+
+                    {% for page_num in tasks.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != tasks.page %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('tasks.list', page=page_num, status=current_status, priority=current_priority, task_type=current_task_type, technician_id=current_technician) }}">{{ page_num }}</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if tasks.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('tasks.list', page=tasks.next_num, status=current_status, priority=current_priority, task_type=current_task_type, technician_id=current_technician) }}">التالي</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body">
+        {% if tasks.items %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>عنوان المهمة</th>
+                        <th>النوع</th>
+                        <th>الأولوية</th>
+                        <th>الحالة</th>
+                        <th>الموقع</th>
+                        <th>الفني</th>
+                        <th>التاريخ</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks.items %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('tasks.view_task', task_id=task.id) }}">{{ task.title }}</a>
+                        </td>
+                        <td>{{ task.task_type.value }}</td>
+                        <td>
+                            <span class="priority-badge priority-{{ task.priority.name|lower }}">
+                                {{ task.priority.value }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ task.status.name|lower }}">
+                                {{ task.status.value }}
+                            </span>
+                        </td>
+                        <td>{{ task.location_name }}</td>
+                        <td>{{ task.technician.name if task.technician else '-' }}</td>
+                        <td>{{ task.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('tasks.view_task', task_id=task.id) }}" class="btn btn-sm btn-info">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if current_user.is_admin() or current_user.is_supervisor() %}
+                                <a href="{{ url_for('tasks.update_task', task_id=task.id) }}" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% endif %}
+                                {% if current_user.is_admin() or (current_user.is_supervisor() and task.technician_id == current_user.id) %}
+                                <a href="{{ url_for('tasks.assign_technician', task_id=task.id) }}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-user-plus"></i>
+                                </a>
+                                {% endif %}
+                                {% if current_user.is_admin() or (current_user.is_supervisor() and task.technician_id == current_user.id) %}
+                                <button class="btn btn-sm btn-success" onclick="showChangeStatusModal({{ task.id }})">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                {% endif %}
+                                {% if current_user.is_admin() %}
+                                <a href="{{ url_for('tasks.delete_task', task_id=task.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('هل أنت متأكد من حذف هذه المهمة؟')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- الترحيل -->
+        {% if tasks.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if tasks.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('tasks.list', page=tasks.prev_num, status=current_status, priority=current_priority, task_type=current_task_type, technician_id=current_technician) }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for page_num in tasks.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != tasks.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('tasks.list', page=page_num, status=current_status, priority=current_priority, task_type=current_task_type, technician_id=current_technician) }}">{{ page_num }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if tasks.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('tasks.list', page=tasks.next_num, status=current_status, priority=current_priority, task_type=current_task_type, technician_id=current_technician) }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="alert alert-info">
+            لا توجد مهام مطابقة للبحث.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- نافذة تغيير الحالة -->
+<div class="modal fade" id="changeStatusModal" tabindex="-1" aria-labelledby="changeStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changeStatusModalLabel">تغيير حالة المهمة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changeStatusForm">
+                    <input type="hidden" id="taskId" name="task_id">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">الحالة الجديدة</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="">اختر الحالة</option>
+                            <option value="RECEIVED">تم استلام المهمة</option>
+                            <option value="IN_PROGRESS">قيد التنفيذ</option>
+                            <option value="COMPLETED">مُنجز</option>
+                            <option value="POSTPONED">مؤجل ليوم الغد</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="changeTaskStatus()">حفظ التغييرات</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function showChangeStatusModal(taskId) {
+        document.getElementById('taskId').value = taskId;
+        const modal = new bootstrap.Modal(document.getElementById('changeStatusModal'));
+        modal.show();
+    }
+
+    function changeTaskStatus() {
+        const taskId = document.getElementById('taskId').value;
+        const status = document.getElementById('status').value;
+
+        if (!status) {
+            alert('يرجى اختيار الحالة الجديدة');
+            return;
+        }
+
+        // إرسال الطلب إلى الخادم
+        fetch(`{{ url_for('tasks.change_task_status') }}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: `task_id=${taskId}&status=${status}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // إغلاق النافذة المنبثقة
+                bootstrap.Modal.getInstance(document.getElementById('changeStatusModal')).hide();
+
+                // إظهار رسالة النجاح
+                alert(data.message);
+
+                // إعادة تحميل الصفحة
+                location.reload();
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('حدث خطأ أثناء تغيير حالة المهمة');
+        });
+    }
+</script>
+{% endblock %}

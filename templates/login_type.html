@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختيار نوع المستخدم - نظام إدارة مهام الصيانة</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .login-header {
+            background: linear-gradient(135deg, #343a40 0%, #007bff 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .login-options {
+            padding: 40px;
+        }
+        .user-type-card {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            height: 100%;
+            margin-bottom: 20px;
+        }
+        .user-type-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .user-type-card.admin {
+            border-color: #dc3545;
+        }
+        .user-type-card.admin:hover {
+            background-color: rgba(220, 53, 69, 0.05);
+        }
+        .user-type-card.supervisor {
+            border-color: #007bff;
+        }
+        .user-type-card.supervisor:hover {
+            background-color: rgba(0, 123, 255, 0.05);
+        }
+        .user-type-card.technician {
+            border-color: #28a745;
+        }
+        .user-type-card.technician:hover {
+            background-color: rgba(40, 167, 69, 0.05);
+        }
+        .user-type-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .user-type-card.admin .user-type-icon {
+            color: #dc3545;
+        }
+        .user-type-card.supervisor .user-type-icon {
+            color: #007bff;
+        }
+        .user-type-card.technician .user-type-icon {
+            color: #28a745;
+        }
+        .user-type-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .user-type-description {
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+        .user-type-features {
+            text-align: right;
+        }
+        .user-type-features ul {
+            list-style: none;
+            padding: 0;
+        }
+        .user-type-features li {
+            margin-bottom: 8px;
+            color: #495057;
+        }
+        .user-type-features li i {
+            color: #28a745;
+            margin-left: 8px;
+        }
+        .login-footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+        }
+        @media (max-width: 768px) {
+            .login-container {
+                margin: 20px;
+            }
+            .login-options {
+                padding: 20px;
+            }
+            .user-type-card {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>نظام إدارة مهام الصيانة</h1>
+            <p>يرجى اختيار نوع المستخدم للمتابعة</p>
+        </div>
+
+        <div class="login-options">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="user-type-card admin" onclick="window.location.href='{{ url_for("auth.login", type="admin") }}'">
+                        <div class="user-type-icon">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h3 class="user-type-title">مدير النظام</h3>
+                        <p class="user-type-description">صلاحيات كاملة لإدارة النظام</p>
+                        <div class="user-type-features">
+                            <ul>
+                                <li><i class="fas fa-check"></i> إدارة المستخدمين</li>
+                                <li><i class="fas fa-check"></i> إنشاء وتعديل المهام</li>
+                                <li><i class="fas fa-check"></i> تتبع الفنيين</li>
+                                <li><i class="fas fa-check"></i> عرض التقارير</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="user-type-card supervisor" onclick="window.location.href='{{ url_for("auth.login", type="supervisor") }}'">
+                        <div class="user-type-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <h3 class="user-type-title">المشرف (سوبر فايزر)</h3>
+                        <p class="user-type-description">إدارة المهام والفنيين</p>
+                        <div class="user-type-features">
+                            <ul>
+                                <li><i class="fas fa-check"></i> إنشاء المهام</li>
+                                <li><i class="fas fa-check"></i> تخصيص الفنيين</li>
+                                <li><i class="fas fa-check"></i> متابعة الحالة</li>
+                                <li><i class="fas fa-check"></i> إدارة الفرق</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="user-type-card technician" onclick="window.location.href='{{ url_for("auth.login", type="technician") }}'">
+                        <div class="user-type-icon">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <h3 class="user-type-title">الفني</h3>
+                        <p class="user-type-description">تنفيذ المهام المخصصة</p>
+                        <div class="user-type-features">
+                            <ul>
+                                <li><i class="fas fa-check"></i> عرض المهام</li>
+                                <li><i class="fas fa-check"></i> تحديث الموقع</li>
+                                <li><i class="fas fa-check"></i> تقديم التقارير</li>
+                                <li><i class="fas fa-check"></i> التواصل مع الفريق</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-footer">
+            <p>&copy; {{ now.year }} نظام إدارة مهام الصيانة. جميع الحقوق محفوظة.</p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
